@@ -10,6 +10,22 @@ let selectedAssetId = null;
 let isDragging = false;
 let dragStartX, dragStartY;
 
+function onMouseDown(e) {
+    if (activeTool !== 'move') return;
+
+    const pos = getMousePos(e);
+    const clickedAsset = getAssetAtPos(pos);
+
+    if (clickedAsset) {
+        selectAsset(clickedAsset);
+        isDragging = true;
+        dragStartX = pos.x - clickedAsset.x;
+        dragStartY = pos.y - clickedAsset.y;
+    } else {
+        selectAsset(null);
+    }
+}
+
 export function initializeCanvas(canvasElement) {
     canvas = canvasElement;
     ctx = canvas.getContext('2d');
@@ -18,6 +34,7 @@ export function initializeCanvas(canvasElement) {
 
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mouseup', onMouseUp);
+    canvas.addEventListener('mousemove', onMouseDown);
     canvas.addEventListener('click', onClick);
     canvas.addEventListener('dragover', onDragOver);
     canvas.addEventListener('drop', onDrop);
@@ -171,10 +188,9 @@ function onDrop(e) {
 function onClick(e) {
     const pos = getMousePos(e);
 
-    if(activeTool === 'move') {
-        const clickedAsset = getAssetAtPos(pos);
-        selectAsset(clickedAsset);
-    } else if (activeTool === 'add') {
+    // Click-to-select is now handled by onMouseDown, so we can avoid re-selecting here
+    // which might interfere with drag initiation. We only handle adding assets here.
+    if (activeTool === 'add') {
         if (!lastGeneratedAsset) {
             alert('Please generate an asset first or select one from the library.');
             return;
